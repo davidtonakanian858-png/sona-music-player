@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#50362d"/><stop offset="1" stop-color="#cf8b59"/></linearGradient><radialGradient id="orb"><stop stop-color="#ffe3a3" stop-opacity="1"/><stop offset="1" stop-color="#ffe3a3" stop-opacity=".58"/></radialGradient></defs>
+<rect width="240" height="240" fill="url(#sky)"/><circle cx="120" cy="118" r="96" fill="#ffe3a3" opacity=".035"/><circle cx='172' cy='66' r='31' fill='url(#orb)'/><path d='M34 202V130a86 86 0 0 1 172 0v72' fill='#493b3b' stroke='#d8a477' stroke-width='5'/><path d='M55 202V133a65 65 0 0 1 130 0v69' fill='#925d4b'/><path d='M0 202h240v38H0Z' fill='#443633'/><g fill='#e6b274'><path d='m65 174 12-19 12 19-12 19Z'/><path d='m111 174 12-19 12 19-12 19Z'/><path d='m157 174 12-19 12 19-12 19Z'/></g><path d='M46 211h148M59 225h122' stroke='#d6a677' stroke-opacity='.65' stroke-width='3'/>
+<rect x="8" y="8" width="224" height="224" rx="24" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+</svg>
