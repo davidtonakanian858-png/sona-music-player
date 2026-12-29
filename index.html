@@ -55,7 +55,7 @@
     .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.035em; }
     .section-heading span { color: var(--muted); font-size: 11px; }
     .tracks { display: grid; gap: 3px; }
-    .track { display: grid; grid-template-columns: 36px 42px minmax(100px,1fr) 90px 38px; align-items: center; gap: 12px; border-radius: 13px; padding: 8px 10px; color: #aab4ad; transition: background .15s; }
+    .track { display: grid; grid-template-columns: 36px 42px minmax(100px,1fr) 90px 68px; align-items: center; gap: 12px; border-radius: 13px; padding: 8px 10px; color: #aab4ad; transition: background .15s; }
     .track:hover, .track.current { background: rgba(255,255,255,.045); }
     .track-num { color: #738078; font-variant-numeric: tabular-nums; font-size: 11px; text-align: center; }
     .cover { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: rgba(255,255,255,.82); font-size: 17px; background: linear-gradient(135deg,#56735b,#233128); }
@@ -66,8 +66,50 @@
     .track-artist { color: var(--muted); font-size: 10px; }
     .track-tag { justify-self: start; border: 1px solid var(--line); border-radius: 999px; padding: 5px 8px; color: #87948c; font-size: 9px; }
     .track-length { text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
-    .track-play { border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 16px; opacity: 0; }
-    .track:hover .track-play, .track.current .track-play { opacity: 1; }
+    .track-actions { display: flex; justify-content: end; align-items: center; gap: 3px; }
+    .track-play, .track-add { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--green); cursor: pointer; font-size: 16px; }
+    .track-add { color: #aab4ad; font-size: 19px; }
+    .track:hover .track-play, .track.current .track-play { background: rgba(184,243,109,.08); }
+    .track-add:hover, .track-add.in-playlist { color: var(--green); background: rgba(184,243,109,.08); }
+    .playlist-section { margin-top: 28px; }
+    .playlist-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 30px 0 12px; }
+    .playlist-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.035em; }
+    .playlist-heading span { color: var(--muted); font-size: 11px; }
+    .playlist-buttons { display: flex; gap: 7px; align-items: center; }
+    .quiet-button { border: 1px solid var(--line); border-radius: 999px; padding: 9px 12px; background: #151c19; color: #c2cdc4; cursor: pointer; font-size: 10px; }
+    .quiet-button:hover { border-color: rgba(184,243,109,.28); color: var(--green); }
+    .playlist-help { margin: 0 0 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .playlist-items { display: grid; gap: 5px; }
+    .playlist-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: center; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 6px 8px; }
+    .playlist-item.current { border-color: rgba(184,243,109,.28); background: #18211b; }
+    .playlist-item-main { min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+    .playlist-index { width: 20px; color: var(--muted); font-size: 10px; text-align: center; font-variant-numeric: tabular-nums; }
+    .playlist-item-title { overflow: hidden; color: #e8efe9; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; font-weight: 650; }
+    .playlist-item-style { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .playlist-tools { display: flex; gap: 2px; }
+    .playlist-tools button { width: 27px; height: 27px; border: 0; border-radius: 7px; background: transparent; color: #9ca99f; cursor: pointer; }
+    .playlist-tools button:hover:not(:disabled) { color: var(--green); background: rgba(255,255,255,.05); }
+    .playlist-tools button:disabled { opacity: .28; cursor: default; }
+    .playlist-empty { padding: 17px; border: 1px dashed rgba(234,246,237,.12); border-radius: 12px; color: var(--muted); font-size: 10px; text-align: center; }
+    .premium-card { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-top: 26px; padding: 18px 20px; border: 1px solid rgba(184,243,109,.16); border-radius: 17px; background: radial-gradient(circle at 90% 15%, rgba(184,243,109,.10), transparent 30%), linear-gradient(120deg,#17211b,#111815); }
+    .premium-card h2 { margin: 7px 0 5px; font-size: 15px; }
+    .premium-card p { margin: 0; max-width: 490px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .premium-cta { flex: 0 0 auto; border: 1px solid rgba(184,243,109,.22); border-radius: 999px; padding: 9px 12px; background: rgba(184,243,109,.08); color: var(--green); cursor: pointer; font-size: 10px; font-weight: 700; }
+    .premium-cta:hover { background: rgba(184,243,109,.15); }
+    .premium-backdrop { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(3,7,5,.72); backdrop-filter: blur(8px); }
+    .premium-backdrop[hidden] { display: none; }
+    .premium-dialog { width: min(410px,100%); position: relative; padding: 24px; border: 1px solid rgba(184,243,109,.18); border-radius: 20px; background: #141c17; box-shadow: 0 24px 90px rgba(0,0,0,.45); }
+    .premium-dialog h2 { margin: 12px 0 8px; font-size: 21px; }
+    .premium-dialog p { color: #b6c2b8; font-size: 12px; line-height: 1.65; }
+    .premium-benefits { display: grid; gap: 9px; margin: 17px 0; padding: 0; list-style: none; color: #dbe5dc; font-size: 11px; }
+    .premium-benefits li::before { content: "✓"; margin-right: 8px; color: var(--green); }
+    .sleep-timer-row { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 10px; margin: 18px 0 10px; color: #dbe5dc; font-size: 11px; }
+    .sleep-timer-row select { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: #1b2420; color: var(--text); font: inherit; }
+    .sleep-timer-actions { display: flex; gap: 8px; }
+    .sleep-timer-actions button { flex: 1; }
+    .sleep-timer-status { min-height: 16px; margin: 10px 0 0 !important; color: var(--muted) !important; font-size: 10px !important; }
+    .premium-payment-note { padding: 11px 12px; border-radius: 11px; background: rgba(255,189,114,.07); color: #d6b88f; font-size: 10px; line-height: 1.5; }
+    .premium-close { position: absolute; top: 13px; right: 13px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(255,255,255,.06); color: #dce5dd; cursor: pointer; }
     .right { border-left: 1px solid var(--line); padding: 31px 19px; }
     .right-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font-size: 14px; letter-spacing: -.02em; }
     .live-pill { color: var(--orange); background: rgba(255,189,114,.09); border: 1px solid rgba(255,189,114,.13); font-size: 9px; border-radius: 999px; padding: 5px 7px; }
@@ -119,7 +161,7 @@
     .toast.show { transform: translate(-50%,0); opacity: 1; }
     .empty { display: none; padding: 25px; text-align: center; color: var(--muted); font-size: 12px; }
     @media (max-width: 1120px) { .app { grid-template-columns: 190px minmax(370px,1fr); } .right { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 20px clamp(24px,4vw,58px); } .right-title, .battery-note, .bud-alert, .rate-box { grid-column: 1/-1; } .bud-card { margin: 0; } .rate-box { margin-top: 4px; } }
-    @media (max-width: 720px) { .app { display: block; padding-bottom: 139px; } .sidebar { height: 60px; position: sticky; top: 0; z-index: 3; padding: 0 17px; background: rgba(12,17,16,.96); border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; align-items: center; justify-content: space-between; } .brand { padding: 0; } .sidebar .nav-group, .sidebar-bottom { display: none; } .main { padding: 23px 17px; } .topbar { margin-bottom: 22px; align-items: end; } .search { width: 45%; } .hero { min-height: 210px; } .hero:after { right: -34px; top: 40px; width: 120px; height: 120px; } .hero h2 { max-width: 270px; } .track { grid-template-columns: 22px 38px minmax(95px,1fr) 35px; gap: 8px; padding: 8px 3px; } .track-tag { display: none; } .track-play { opacity: 1; } .right { display: block; padding: 20px 17px; } .right-title { margin-bottom: 6px; } .battery-note { margin-bottom: 13px; } .bud-card { margin-bottom: 9px; } .player { height: 128px; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 45px 64px; gap: 0 12px; padding: 8px 17px 10px; } .player-center { grid-column: 1/-1; grid-row: 2; gap: 3px; } .now-playing { grid-column: 1; grid-row: 1; } .volume { grid-column: 2; grid-row: 1; } .volume input { width: 63px; } .controls { gap: 20px; } .repeat-label { display: none; } .toast { bottom: 139px; }
+    @media (max-width: 720px) { .app { display: block; padding-bottom: 139px; } .sidebar { height: 60px; position: sticky; top: 0; z-index: 3; padding: 0 17px; background: rgba(12,17,16,.96); border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; align-items: center; justify-content: space-between; } .brand { padding: 0; } .sidebar .nav-group, .sidebar-bottom { display: none; } .main { padding: 23px 17px; } .topbar { margin-bottom: 22px; align-items: end; } .search { width: 45%; } .hero { min-height: 210px; } .hero:after { right: -34px; top: 40px; width: 120px; height: 120px; } .hero h2 { max-width: 270px; } .track { grid-template-columns: 22px 38px minmax(70px,1fr) 60px; gap: 7px; padding: 8px 3px; } .track-tag { display: none; } .track-actions { gap: 0; } .right { display: block; padding: 20px 17px; } .right-title { margin-bottom: 6px; } .battery-note { margin-bottom: 13px; } .bud-card { margin-bottom: 9px; } .playlist-heading { align-items: start; flex-direction: column; } .playlist-buttons { width: 100%; } .playlist-buttons button { flex: 1; } .premium-card { align-items: start; flex-direction: column; gap: 12px; padding: 16px; } .premium-cta { align-self: stretch; } .player { height: 128px; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 45px 64px; gap: 0 12px; padding: 8px 17px 10px; } .player-center { grid-column: 1/-1; grid-row: 2; gap: 3px; } .now-playing { grid-column: 1; grid-row: 1; } .volume { grid-column: 2; grid-row: 1; } .volume input { width: 63px; } .controls { gap: 20px; } .repeat-label { display: none; } .toast { bottom: 139px; }
     }
   </style>
 </head>
@@ -155,6 +197,20 @@
       <div class="section-heading"><h2>Треки для тебя</h2><span id="trackCount">5 демо треков</span></div>
       <section class="tracks" id="tracks" aria-label="Список треков"></section>
       <div class="empty" id="emptyState">Ничего не найдено. Попробуй другое название.</div>
+
+      <section class="playlist-section" id="playlistSection" aria-label="Мой плейлист">
+        <div class="playlist-heading">
+          <div><h2>Мой плейлист</h2><span id="playlistCount">0 песен</span></div>
+          <div class="playlist-buttons"><button class="quiet-button" id="clearPlaylist" type="button">Очистить</button><button class="primary" id="playPlaylist" type="button">▶　Играть по кругу</button></div>
+        </div>
+        <p class="playlist-help">Добавляй песни кнопкой ＋. Они будут идти по порядку и повторяться без перемешивания.</p>
+        <div class="playlist-items" id="playlistItems"></div>
+      </section>
+
+      <section class="premium-card" aria-label="Премиум-функции">
+        <div><div class="eyebrow">Сона Плюс · Премиум-функция</div><h2>Таймер сна с плавным затуханием</h2><p>Музыка станет тише и остановится сама. В планах также несколько сохранённых плейлистов и дополнительные темы.</p></div>
+        <button class="premium-cta" id="premiumInfo" type="button">Попробовать демо</button>
+      </section>
     </main>
 
     <aside class="right" aria-label="Заряд наушников">
@@ -188,6 +244,19 @@
     <div class="volume"><span>◖</span><input id="volume" type="range" min="0" max="100" value="58" aria-label="Громкость демо"></div>
   </footer>
   <div class="toast" id="toast" role="status"></div>
+  <div class="premium-backdrop" id="premiumBackdrop" hidden>
+    <section class="premium-dialog" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
+      <button class="premium-close" id="premiumClose" type="button" aria-label="Закрыть">×</button>
+      <div class="eyebrow">СОНА ПЛЮС</div>
+      <h2 id="premiumTitle">Премиум-функции</h2>
+      <p>Попробуй таймер сна: через выбранное время звук плавно затихнет, и музыка остановится.</p>
+      <label class="sleep-timer-row" for="sleepTimerMinutes"><span>Остановить через</span><select id="sleepTimerMinutes"><option value="5">5 минут</option><option value="15" selected>15 минут</option><option value="30">30 минут</option><option value="60">1 час</option></select></label>
+      <div class="sleep-timer-actions"><button class="primary" id="sleepTimerStart" type="button">Запустить демо</button><button class="quiet-button" id="sleepTimerCancel" type="button" hidden>Отменить</button></div>
+      <p class="sleep-timer-status" id="sleepTimerStatus">Демо таймера работает без оплаты.</p>
+      <ul class="premium-benefits"><li>Таймер сна с плавной остановкой музыки</li><li>Несколько личных плейлистов</li><li>Дополнительные темы оформления</li></ul>
+      <div class="premium-payment-note">Подписка и приём платежей пока не подключены. Для реальных покупок понадобится настроить платёжный сервис.</div>
+    </section>
+  </div>
 
   <script>
     // Короткие оригинальные гармонические демо создаются в браузере.
@@ -198,9 +267,10 @@
       { title: 'Далеко от шума', artist: 'Сона · звуковое демо', style: 'Мягкий бит', length: 176, cover: '≈', coverClass: 'c4', chords: [[47,54,59,62,66],[43,50,55,59,62],[45,52,57,60,64],[42,49,54,57,61]] },
       { title: 'Ночное окно', artist: 'Сона · звуковое демо', style: 'Ночь', length: 169, cover: '✦', coverClass: 'c2', chords: [[53,60,65,69,72],[50,57,62,65,69],[46,53,58,62,65],[48,55,60,64,67]] }
     ];
-    let current = 0, playing = false, repeated = false, elapsed = 0, audio = null, master = null, chordTimer = null, tickTimer = null, chordIndex = 0;
+    let current = 0, playing = false, repeatMode = 'all', activePlaylist = false, elapsed = 0, audio = null, master = null, chordTimer = null, tickTimer = null, chordIndex = 0, sleepTimerInterval = null, sleepTimerTimeout = null, sleepTimerEndsAt = 0, sleepTimerFading = false;
     const $ = id => document.getElementById(id);
     const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    let playlist = (() => { try { const saved = JSON.parse(localStorage.getItem('sona-playlist') || '[]'); return [...new Set(saved)].filter(index => Number.isInteger(index) && tracks[index]); } catch (_) { return []; } })();
     function renderTracks(query = '') {
       const list = $('tracks'); list.innerHTML = '';
       const filtered = tracks.map((track, index) => ({ track, index })).filter(({track}) => `${track.title} ${track.artist} ${track.style}`.toLowerCase().includes(query.toLowerCase()));
@@ -208,20 +278,67 @@
       $('emptyState').style.display = filtered.length ? 'none' : 'block';
       filtered.forEach(({track,index}) => {
         const row = document.createElement('div'); row.className = `track ${current === index ? 'current' : ''}`;
-        row.innerHTML = `<div class="track-num">${String(index+1).padStart(2,'0')}</div><div class="cover ${track.coverClass}">${track.cover}</div><div><div class="track-title">${track.title}</div><div class="track-artist">${track.artist}</div></div><div class="track-tag">${track.style}</div><button class="track-play" type="button" aria-label="Слушать ${track.title}">${current === index && playing ? 'Ⅱ' : '▶'}</button>`;
-        row.addEventListener('click', () => selectTrack(index, true)); list.appendChild(row);
+        const added = playlist.includes(index);
+        row.innerHTML = `<div class="track-num">${String(index+1).padStart(2,'0')}</div><div class="cover ${track.coverClass}">${track.cover}</div><div><div class="track-title">${track.title}</div><div class="track-artist">${track.artist}</div></div><div class="track-tag">${track.style}</div><div class="track-actions"><button class="track-play" type="button" aria-label="Слушать ${track.title}">${current === index && playing ? 'Ⅱ' : '▶'}</button><button class="track-add ${added ? 'in-playlist' : ''}" type="button" aria-label="${added ? 'Убрать из плейлиста' : 'Добавить в плейлист'}">${added ? '✓' : '+'}</button></div>`;
+        row.addEventListener('click', () => selectTrack(index, true));
+        row.querySelector('.track-play').addEventListener('click', event => { event.stopPropagation(); selectTrack(index, true); });
+        row.querySelector('.track-add').addEventListener('click', event => { event.stopPropagation(); added ? removeFromPlaylist(index) : addToPlaylist(index); });
+        list.appendChild(row);
       });
     }
+    function savePlaylist() { try { localStorage.setItem('sona-playlist', JSON.stringify(playlist)); } catch (_) {} }
+    function trackCountLabel(count) { const last = count % 10, lastTwo = count % 100; const word = last === 1 && lastTwo !== 11 ? 'песня' : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'песни' : 'песен'; return `${count} ${word}`; }
+    function renderPlaylist() {
+      const list = $('playlistItems');
+      $('playlistCount').textContent = trackCountLabel(playlist.length);
+      $('playPlaylist').disabled = playlist.length === 0;
+      $('clearPlaylist').disabled = playlist.length === 0;
+      if (!playlist.length) { list.innerHTML = '<div class="playlist-empty">Плейлист пуст. Добавь песни кнопкой ＋ в списке выше.</div>'; return; }
+      list.innerHTML = playlist.map((index, position) => {
+        const track = tracks[index];
+        return `<article class="playlist-item ${activePlaylist && current === index ? 'current' : ''}" data-track-index="${index}"><button class="playlist-item-main" type="button" data-action="play" aria-label="Играть ${track.title}"><span class="playlist-index">${String(position+1).padStart(2,'0')}</span><span><span class="playlist-item-title">${track.title}</span><span class="playlist-item-style">${track.style}</span></span></button><div class="playlist-tools"><button type="button" data-action="up" aria-label="Переместить ${track.title} выше" ${position === 0 ? 'disabled' : ''}>↑</button><button type="button" data-action="down" aria-label="Переместить ${track.title} ниже" ${position === playlist.length-1 ? 'disabled' : ''}>↓</button><button type="button" data-action="remove" aria-label="Убрать ${track.title} из плейлиста">×</button></div></article>`;
+      }).join('');
+      list.querySelectorAll('.playlist-item').forEach((row, position) => {
+        const index = Number(row.dataset.trackIndex);
+        row.querySelector('[data-action="play"]').addEventListener('click', () => { activePlaylist = true; selectTrack(index, true, true); });
+        row.querySelector('[data-action="up"]').addEventListener('click', () => movePlaylistItem(position, -1));
+        row.querySelector('[data-action="down"]').addEventListener('click', () => movePlaylistItem(position, 1));
+        row.querySelector('[data-action="remove"]').addEventListener('click', () => removePlaylistAt(position));
+      });
+    }
+    function addToPlaylist(index) {
+      if (playlist.includes(index)) { toast('Эта песня уже в плейлисте'); return; }
+      playlist.push(index); savePlaylist(); renderPlaylist(); renderTracks($('searchInput').value); toast('Добавлено в плейлист');
+    }
+    function removeFromPlaylist(index) { const position = playlist.indexOf(index); if (position >= 0) removePlaylistAt(position); }
+    function removePlaylistAt(position) {
+      const removed = playlist[position]; playlist.splice(position, 1); savePlaylist();
+      if (activePlaylist && current === removed) {
+        if (playlist.length) selectTrack(playlist[Math.min(position, playlist.length - 1)], playing, true);
+        else { activePlaylist = false; setPlaying(false); }
+      }
+      renderPlaylist(); renderTracks($('searchInput').value);
+    }
+    function movePlaylistItem(position, direction) {
+      const target = position + direction; if (target < 0 || target >= playlist.length) return;
+      [playlist[position], playlist[target]] = [playlist[target], playlist[position]];
+      savePlaylist(); renderPlaylist(); renderTracks($('searchInput').value);
+    }
+    function playbackList() { return activePlaylist && playlist.length ? playlist : tracks.map((_, index) => index); }
     function updateTrack() {
       const t = tracks[current]; $('nowTitle').textContent = t.title; $('nowArtist').textContent = t.artist;
       $('playerCover').className = `cover ${t.coverClass}`; $('playerCover').textContent = t.cover;
       $('duration').textContent = fmt(t.length); $('elapsed').textContent = fmt(elapsed);
       $('progressFill').style.width = `${Math.min(100, elapsed / t.length * 100)}%`;
       $('playPause').textContent = playing ? 'Ⅱ' : '▶'; $('playPause').setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
-      $('repeat').classList.toggle('on', repeated); $('repeat').setAttribute('aria-label', repeated ? 'Повтор текущего трека включён' : 'Повтор выключен'); $('repeatLabel').textContent = repeated ? 'Текущий трек будет играть повторно' : '';
+      $('repeat').classList.toggle('on', repeatMode !== 'off'); $('repeat').classList.toggle('one', repeatMode === 'one');
+      const repeatName = repeatMode === 'one' ? 'Повтор трека' : repeatMode === 'all' ? (activePlaylist ? 'Повтор плейлиста' : 'Повтор всех треков') : 'Повтор выключен';
+      $('repeat').title = repeatName; $('repeat').setAttribute('aria-label', `${repeatName}${repeatMode === 'off' ? '' : ' включён'}`);
+      $('repeatLabel').textContent = repeatMode === 'off' ? 'Повтор выключен' : repeatMode === 'one' ? 'Текущий трек будет играть повторно' : activePlaylist ? 'Плейлист повторяется по порядку, без перемешивания' : 'Все треки идут по порядку';
+      document.querySelectorAll('.playlist-item').forEach(row => row.classList.toggle('current', activePlaylist && Number(row.dataset.trackIndex) === current));
       renderTracks($('searchInput').value);
     }
-    function selectTrack(index, start) { current = index; elapsed = 0; chordIndex = 0; if (start) playing = true; updateTrack(); if (playing) startSound(); else stopSound(); }
+    function selectTrack(index, start, keepPlaylist = false) { if (!keepPlaylist) activePlaylist = false; current = index; elapsed = 0; chordIndex = 0; if (start) playing = true; updateTrack(); if (playing) startSound(); else stopSound(); }
     function stopSound() { if (chordTimer) { clearInterval(chordTimer); chordTimer = null; } if (audio && audio.state === 'running') audio.suspend(); }
     function playChord() {
       if (!audio || !master || !playing) return;
@@ -239,26 +356,99 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) { toast('В этом браузере нет поддержки воспроизведения демо.'); playing = false; updateTrack(); return; }
       if (!audio) { audio = new AudioCtx(); master = audio.createGain(); master.gain.value = Number($('volume').value) / 100 * .52; master.connect(audio.destination); }
+      if (!sleepTimerFading) master.gain.setTargetAtTime(Number($('volume').value) / 100 * .52, audio.currentTime, .08);
       if (audio.state !== 'running') await audio.resume();
       if (chordTimer) clearInterval(chordTimer); playChord(); chordTimer = setInterval(playChord, 4200);
     }
     function setPlaying(value) { playing = value; updateTrack(); if (playing) startSound(); else stopSound(); }
     function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2400); }
-    function nextTrack() { selectTrack((current + 1) % tracks.length, playing); }
+    function cancelSleepTimer(showMessage = true) {
+      const hadTimer = sleepTimerInterval || sleepTimerTimeout;
+      clearInterval(sleepTimerInterval); clearTimeout(sleepTimerTimeout);
+      sleepTimerInterval = null; sleepTimerTimeout = null; sleepTimerEndsAt = 0; sleepTimerFading = false;
+      if (master && audio) master.gain.setTargetAtTime(Number($('volume').value) / 100 * .52, audio.currentTime, .08);
+      $('sleepTimerStart').textContent = 'Запустить демо'; $('sleepTimerCancel').hidden = true;
+      $('sleepTimerStatus').textContent = showMessage && hadTimer ? 'Таймер отменён.' : 'Демо таймера работает без оплаты.';
+    }
+    function startSleepTimer() {
+      if (!playing) { $('sleepTimerStatus').textContent = 'Сначала включи музыку, потом запусти таймер.'; return; }
+      cancelSleepTimer(false);
+      const minutes = Number($('sleepTimerMinutes').value) || 15;
+      sleepTimerEndsAt = Date.now() + minutes * 60000;
+      $('sleepTimerStart').textContent = 'Перезапустить таймер'; $('sleepTimerCancel').hidden = false;
+      const updateSleepStatus = () => {
+        const remaining = sleepTimerEndsAt - Date.now();
+        if (remaining > 0) {
+          const seconds = Math.ceil(remaining / 1000);
+          $('sleepTimerStatus').textContent = `Остановка через ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,'0')}.`;
+          return;
+        }
+        clearInterval(sleepTimerInterval); sleepTimerInterval = null; sleepTimerFading = true;
+        $('sleepTimerStatus').textContent = 'Музыка плавно затихает…';
+        if (master && audio) {
+          const now = audio.currentTime;
+          master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(0, now + 15);
+        }
+        sleepTimerTimeout = setTimeout(() => {
+          sleepTimerTimeout = null; sleepTimerFading = false; setPlaying(false);
+          if (master && audio) master.gain.setValueAtTime(Number($('volume').value) / 100 * .52, audio.currentTime);
+          $('sleepTimerStatus').textContent = 'Таймер завершён, музыка остановлена.';
+          $('sleepTimerStart').textContent = 'Запустить демо'; $('sleepTimerCancel').hidden = true;
+        }, 15000);
+      };
+      updateSleepStatus(); sleepTimerInterval = setInterval(updateSleepStatus, 1000);
+    }
+    function movePlayback(direction) {
+      const list = playbackList(); if (!list.length) return;
+      let position = list.indexOf(current); if (position < 0) position = 0;
+      let target = position + direction;
+      if (target < 0 || target >= list.length) {
+        if (repeatMode === 'all') target = (target + list.length) % list.length;
+        else if (direction > 0) { elapsed = tracks[current].length; setPlaying(false); toast('Плейлист завершён'); return; }
+        else target = 0;
+      }
+      selectTrack(list[target], playing, activePlaylist);
+    }
+    function nextTrack() { movePlayback(1); }
+    function previousTrack() { if (elapsed > 4) { elapsed = 0; chordIndex = 0; updateTrack(); if (playing) startSound(); return; } movePlayback(-1); }
     $('playPause').addEventListener('click', () => setPlaying(!playing));
     $('heroPlay').addEventListener('click', () => selectTrack(0, true));
+    $('playPlaylist').addEventListener('click', () => {
+      if (!playlist.length) { toast('Сначала добавь песни в плейлист'); return; }
+      activePlaylist = true; selectTrack(playlist[0], true, true); toast('Плейлист играет по кругу без перемешивания');
+    });
+    $('clearPlaylist').addEventListener('click', () => {
+      playlist = []; savePlaylist();
+      if (activePlaylist) { activePlaylist = false; setPlaying(false); }
+      renderPlaylist(); renderTracks($('searchInput').value); toast('Плейлист очищен');
+    });
     $('next').addEventListener('click', nextTrack);
-    $('previous').addEventListener('click', () => selectTrack((current + tracks.length - 1) % tracks.length, playing));
-    $('repeat').addEventListener('click', () => { repeated = !repeated; updateTrack(); toast(repeated ? 'Повтор трека включён' : 'Повтор трека выключен'); });
+    $('previous').addEventListener('click', previousTrack);
+    $('repeat').addEventListener('click', () => { repeatMode = repeatMode === 'all' ? 'one' : repeatMode === 'one' ? 'off' : 'all'; updateTrack(); toast(repeatMode === 'all' ? 'Повтор списка включён' : repeatMode === 'one' ? 'Повтор трека включён' : 'Повтор выключен'); });
     $('searchInput').addEventListener('input', e => renderTracks(e.target.value));
     $('searchNav').addEventListener('click', () => $('searchInput').focus());
-    $('libraryNav').addEventListener('click', () => toast('Коллекция появится в следующей версии.'));
+    $('libraryNav').addEventListener('click', () => $('playlistSection').scrollIntoView({ behavior: 'smooth', block: 'start' }));
     document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => { $('searchInput').value = ''; renderTracks(); toast(b.dataset.filter); }));
     $('volume').addEventListener('input', () => { if (master) master.gain.setTargetAtTime(Number($('volume').value) / 100 * .52, audio.currentTime, .08); });
+    $('premiumInfo').addEventListener('click', () => { $('premiumBackdrop').hidden = false; $('premiumClose').focus(); });
+    $('premiumClose').addEventListener('click', () => { $('premiumBackdrop').hidden = true; $('premiumInfo').focus(); });
+    $('sleepTimerStart').addEventListener('click', startSleepTimer);
+    $('sleepTimerCancel').addEventListener('click', () => cancelSleepTimer(true));
+    $('premiumBackdrop').addEventListener('click', event => { if (event.target === $('premiumBackdrop')) { $('premiumBackdrop').hidden = true; $('premiumInfo').focus(); } });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('premiumBackdrop').hidden) { $('premiumBackdrop').hidden = true; $('premiumInfo').focus(); } });
+    renderPlaylist();
     tickTimer = setInterval(() => {
       if (!playing) return;
       elapsed++;
-      if (elapsed >= tracks[current].length) { if (repeated) elapsed = 0; else { current = (current + 1) % tracks.length; elapsed = 0; chordIndex = 0; } }
+      if (elapsed >= tracks[current].length) {
+        if (repeatMode === 'one') { elapsed = 0; chordIndex = 0; startSound(); }
+        else {
+          const list = playbackList(), position = list.indexOf(current);
+          if (position >= 0 && position < list.length - 1) { selectTrack(list[position + 1], true, activePlaylist); return; }
+          if (repeatMode === 'all' && list.length) { selectTrack(list[0], true, activePlaylist); return; }
+          elapsed = tracks[current].length; playing = false; stopSound();
+        }
+      }
       updateTrack();
     }, 1000);
 
