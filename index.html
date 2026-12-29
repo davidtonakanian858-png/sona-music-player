@@ -78,6 +78,9 @@
     .bud-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2); color: #d5dfd6; }
     .bud-name { font-size: 11px; font-weight: 650; }
     .bud-status { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .bud-connect { width: 100%; margin-top: 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); color: #d4e0d5; padding: 8px 10px; cursor: pointer; font-size: 10px; }
+    .bud-connect:hover:not(:disabled) { border-color: rgba(184,243,109,.35); color: var(--green); }
+    .bud-connect:disabled { opacity: .65; cursor: wait; }
     .percent { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
     .meter { height: 5px; border-radius: 99px; background: #2a332e; overflow: hidden; margin-bottom: 8px; }
     .meter-fill { height: 100%; border-radius: inherit; width: 74%; background: var(--green); transition: width .2s; }
@@ -155,25 +158,22 @@
     </main>
 
     <aside class="right" aria-label="Заряд наушников">
-      <h2 class="right-title">Наушники <span class="live-pill">ручной ввод</span></h2>
-      <p class="battery-note">Укажи заряд каждого наушника. Сона покажет ориентировочное время до разрядки.</p>
+      <h2 class="right-title">Наушники <span class="live-pill" id="batteryMode">Bluetooth</span></h2>
+      <p class="battery-note" id="batteryNote">Подключи каждый наушник один раз. Chrome будет читать заряд, если устройство отдаёт его по Bluetooth LE.</p>
       <div id="lowAlert" class="bud-alert"></div>
       <section class="bud-card" data-side="left">
-        <div class="bud-top"><div class="bud-id"><span class="bud-icon">◖</span><div><div class="bud-name">Левый наушник</div><div class="bud-status">Заряд введён вручную</div></div></div><div class="percent" id="leftPercent">78%</div></div>
-        <div class="meter"><div class="meter-fill" id="leftFill"></div></div>
-        <div class="time-left"><span>Осталось примерно</span><strong id="leftTime">6 ч 30 мин</strong></div>
-        <input class="charge-edit" id="leftCharge" type="range" min="0" max="100" value="78" aria-label="Заряд левого наушника">
+        <div class="bud-top"><div class="bud-id"><span class="bud-icon">◖</span><div><div class="bud-name">Левый наушник</div><div class="bud-status" id="leftStatus">Не подключён</div></div></div><div class="percent" id="leftPercent">—</div></div>
+        <div class="meter"><div class="meter-fill" id="leftFill" style="width:0"></div></div>
+        <div class="time-left"><span>Осталось примерно</span><strong id="leftTime">Нет данных</strong></div>
+        <button class="bud-connect" id="leftConnect" type="button">Подключить левый</button>
       </section>
       <section class="bud-card" data-side="right">
-        <div class="bud-top"><div class="bud-id"><span class="bud-icon">◗</span><div><div class="bud-name">Правый наушник</div><div class="bud-status">Заряд введён вручную</div></div></div><div class="percent" id="rightPercent">72%</div></div>
-        <div class="meter"><div class="meter-fill" id="rightFill"></div></div>
-        <div class="time-left"><span>Осталось примерно</span><strong id="rightTime">6 ч</strong></div>
-        <input class="charge-edit" id="rightCharge" type="range" min="0" max="100" value="72" aria-label="Заряд правого наушника">
+        <div class="bud-top"><div class="bud-id"><span class="bud-icon">◗</span><div><div class="bud-name">Правый наушник</div><div class="bud-status" id="rightStatus">Не подключён</div></div></div><div class="percent" id="rightPercent">—</div></div>
+        <div class="meter"><div class="meter-fill" id="rightFill" style="width:0"></div></div>
+        <div class="time-left"><span>Осталось примерно</span><strong id="rightTime">Нет данных</strong></div>
+        <button class="bud-connect" id="rightConnect" type="button">Подключить правый</button>
       </section>
-      <div class="rate-box"><div class="rate-title">Оценка расхода</div><div class="rate-copy">Время зависит от наушников и громкости. Можно настроить средний расход вручную.</div>
-        <label class="rate-row"><span>Левый, % в час</span><input id="leftRate" type="number" min="1" max="100" step="0.5" value="12"></label>
-        <label class="rate-row"><span>Правый, % в час</span><input id="rightRate" type="number" min="1" max="100" step="0.5" value="12"></label>
-      </div>
+      <div class="rate-box"><div class="rate-title">Оценка времени</div><div class="rate-copy" id="batteryEstimate">Пока мало данных об использовании. Оценка уточнится автоматически, когда заряд начнёт снижаться.</div></div>
     </aside>
   </div>
 
@@ -262,26 +262,94 @@
       updateTrack();
     }, 1000);
 
-    const batteryDefaults = { left: 78, right: 72, leftRate: 12, rightRate: 12 };
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem('sona-battery') || '{}'); } catch (_) {}
-    Object.keys(batteryDefaults).forEach(key => { if (saved[key] != null && $(key)) $(key).value = saved[key]; });
+    const batteryService = 'battery_service', batteryLevel = 'battery_level';
+    const batteryLinks = { left: { device: null, characteristic: null, timer: null, manualDisconnect: false }, right: { device: null, characteristic: null, timer: null, manualDisconnect: false } };
+    const savedDevices = (() => { try { return JSON.parse(localStorage.getItem('sona-battery-devices') || '{}'); } catch (_) { return {}; } })();
+    const batteryStats = (() => { try { return JSON.parse(localStorage.getItem('sona-battery-stats') || '{}'); } catch (_) { return {}; } })();
     function timeLabel(hours) { if (hours <= 0) return 'Разряжен'; const mins = Math.round(hours * 60); const h = Math.floor(mins / 60), m = mins % 60; return h ? `${h} ч${m ? ` ${m} мин` : ''}` : `${m} мин`; }
-    function updateBatteries() {
-      const levels = {}, alerts = [];
-      ['left','right'].forEach(side => {
-        const level = Math.max(0, Math.min(100, Number($(`${side}Charge`).value) || 0));
-        const rate = Math.max(1, Number($(`${side}Rate`).value) || 12); levels[side] = level;
-        $(`${side}Percent`).textContent = `${level}%`; $(`${side}Fill`).style.width = `${level}%`;
-        $(`${side}Fill`).classList.toggle('low', level <= 20 && level > 10); $(`${side}Fill`).classList.toggle('critical', level <= 10);
-        $(`${side}Time`).textContent = timeLabel(level / rate);
-        if (level <= 20) alerts.push(`${side === 'left' ? 'Левый' : 'Правый'}: ${level}% заряда, примерно ${timeLabel(level / rate)}.`);
-      });
+    function saveBatteryStats() { try { localStorage.setItem('sona-battery-stats', JSON.stringify(batteryStats)); } catch (_) {} }
+    function renderBattery(side, value) {
+      const level = Math.max(0, Math.min(100, Math.round(Number(value))));
+      const now = Date.now(), stats = batteryStats[side] || { rate: 12, baseline: null };
+      if (stats.baseline && level < stats.baseline.level) {
+        const hours = (now - stats.baseline.at) / 3600000, drop = stats.baseline.level - level;
+        if (hours > 0.02 && hours < 72) stats.rate = Math.max(.2, Math.min(100, drop / hours));
+        stats.baseline = { level, at: now };
+      } else if (!stats.baseline || level > stats.baseline.level) stats.baseline = { level, at: now };
+      batteryStats[side] = stats;
+      $(`${side}Percent`).textContent = `${level}%`; $(`${side}Fill`).style.width = `${level}%`;
+      $(`${side}Fill`).classList.toggle('low', level <= 20 && level > 10); $(`${side}Fill`).classList.toggle('critical', level <= 10);
+      $(`${side}Time`).textContent = timeLabel(level / (stats.rate || 12));
+      stats.level = level;
+      saveBatteryStats();
+      const alerts = ['left','right'].filter(s => batteryStats[s]?.level <= 20).map(s => `${s === 'left' ? 'Левый' : 'Правый'}: ${batteryStats[s].level}% заряда.`);
       const alert = $('lowAlert'); alert.classList.toggle('show', alerts.length > 0); alert.textContent = alerts.length ? `Мало заряда. ${alerts.join(' ')}` : '';
-      const data = { left: levels.left, right: levels.right, leftRate: $('leftRate').value, rightRate: $('rightRate').value };
-      try { localStorage.setItem('sona-battery', JSON.stringify(data)); } catch (_) {}
     }
-    ['leftCharge','rightCharge','leftRate','rightRate'].forEach(id => $(id).addEventListener('input', updateBatteries));
-    updateTrack(); updateBatteries();
+    function setBatteryStatus(side, text) { $(`${side}Status`).textContent = text; }
+    function buttonState(side, text, disabled = false) { const button = $(`${side}Connect`); button.textContent = text; button.disabled = disabled; }
+    function forgetDevice(side) {
+      delete savedDevices[side]; try { localStorage.setItem('sona-battery-devices', JSON.stringify(savedDevices)); } catch (_) {}
+    }
+    async function readBattery(side) {
+      const link = batteryLinks[side]; if (!link.characteristic) return;
+      try { const value = await link.characteristic.readValue(); renderBattery(side, value.getUint8(0)); }
+      catch (_) { setBatteryStatus(side, 'Не удалось прочитать батарею'); }
+    }
+    async function connectDevice(side, device, fromPicker = false) {
+      const link = batteryLinks[side]; link.manualDisconnect = false;
+      buttonState(side, 'Подключаю…', true); setBatteryStatus(side, 'Подключение…');
+      try {
+        if (!device?.gatt) throw new Error('Нет Bluetooth GATT');
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(batteryService);
+        const characteristic = await service.getCharacteristic(batteryLevel);
+        link.device = device; link.characteristic = characteristic;
+        setBatteryStatus(side, `Подключено${device.name ? ` · ${device.name}` : ''}`);
+        buttonState(side, 'Отключить', false);
+        if (fromPicker) { savedDevices[side] = device.id; try { localStorage.setItem('sona-battery-devices', JSON.stringify(savedDevices)); } catch (_) {} }
+        await readBattery(side);
+        try { await characteristic.startNotifications(); characteristic.addEventListener('characteristicvaluechanged', event => renderBattery(side, event.target.value.getUint8(0))); } catch (_) {}
+        clearInterval(link.timer); link.timer = setInterval(() => readBattery(side), 60000);
+        device.addEventListener('gattserverdisconnected', () => {
+          clearInterval(link.timer); link.characteristic = null;
+          if (link.manualDisconnect) { link.device = null; setBatteryStatus(side, 'Отключено'); buttonState(side, side === 'left' ? 'Подключить левый' : 'Подключить правый'); return; }
+          setBatteryStatus(side, 'Связь потеряна, переподключаю…'); buttonState(side, 'Переподключение…', true);
+          setTimeout(() => { if (!link.device?.gatt?.connected) connectDevice(side, device, false); }, 4000);
+        }, { once: true });
+      } catch (error) {
+        link.device = null; link.characteristic = null; clearInterval(link.timer);
+        const message = error?.name === 'NotFoundError' ? 'Устройство не выбрано' : 'Не получилось прочитать батарею';
+        setBatteryStatus(side, message); buttonState(side, side === 'left' ? 'Подключить левый' : 'Подключить правый');
+        toast(`${side === 'left' ? 'Левый' : 'Правый'} наушник: ${message.toLowerCase()}.`);
+      }
+    }
+    async function chooseBatteryDevice(side) {
+      if (!navigator.bluetooth) { setBatteryStatus(side, 'Bluetooth недоступен в этом браузере'); toast('Открой Сону в Chrome и разреши доступ к Bluetooth.'); return; }
+      const link = batteryLinks[side];
+      if (link.device?.gatt?.connected) {
+        link.manualDisconnect = true; forgetDevice(side); clearInterval(link.timer); link.device.gatt.disconnect(); return;
+      }
+      try {
+        const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [batteryService] });
+        await connectDevice(side, device, true);
+      } catch (error) {
+        if (error?.name === 'NotFoundError') return;
+        setBatteryStatus(side, 'Bluetooth не подключён'); buttonState(side, side === 'left' ? 'Подключить левый' : 'Подключить правый');
+      }
+    }
+    ['left','right'].forEach(side => $(`${side}Connect`).addEventListener('click', () => chooseBatteryDevice(side)));
+    async function restoreGrantedDevices() {
+      if (!navigator.bluetooth) { $('batteryMode').textContent = 'нужен Chrome'; $('batteryNote').textContent = 'Автопоказ батареи доступен через Bluetooth LE в поддерживаемом Chrome. Нажми кнопку подключения после открытия страницы по HTTPS.'; return; }
+      if (!navigator.bluetooth.getDevices) return;
+      try {
+        const devices = await navigator.bluetooth.getDevices();
+        for (const side of ['left','right']) {
+          const device = devices.find(item => item.id === savedDevices[side]);
+          if (device) connectDevice(side, device, false);
+        }
+      } catch (_) {}
+    }
+    updateTrack(); restoreGrantedDevices();
   </script>
 </body>
 </html>
