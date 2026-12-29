@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1110">
+  <title>Сона — музыка рядом</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1110;
+      --panel: #131a18;
+      --panel-2: #19221f;
+      --line: rgba(234, 246, 237, .08);
+      --muted: #87948c;
+      --text: #f2f6f1;
+      --green: #b8f36d;
+      --green-dark: #1b2a19;
+      --orange: #ffbd72;
+      --red: #ff7b72;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 220px minmax(420px, 1fr) 300px; max-width: 1600px; margin: 0 auto; padding-bottom: 100px; }
+    .sidebar { border-right: 1px solid var(--line); padding: 28px 18px; display: flex; flex-direction: column; gap: 34px; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px; font-weight: 750; letter-spacing: -.04em; font-size: 20px; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 11px; color: #10150e; background: var(--green); }
+    .nav-group { display: grid; gap: 6px; }
+    .nav-label { color: #63716a; text-transform: uppercase; letter-spacing: .13em; font-size: 10px; padding: 0 12px 8px; font-weight: 700; }
+    .nav-item { border: 0; background: transparent; color: #9ba69f; border-radius: 12px; min-height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; font-size: 13px; }
+    .nav-item.active, .nav-item:hover { color: var(--text); background: rgba(255,255,255,.055); }
+    .nav-item.active .nav-icon { color: var(--green); }
+    .nav-icon { width: 17px; font-size: 16px; text-align: center; }
+    .sidebar-bottom { margin-top: auto; border: 1px solid var(--line); background: linear-gradient(145deg,#17231d,#111815); padding: 16px; border-radius: 16px; }
+    .sidebar-bottom strong { font-size: 13px; display: block; margin-bottom: 6px; }
+    .sidebar-bottom p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .main { min-width: 0; padding: 30px clamp(24px, 4vw, 58px) 34px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 34px; }
+    .top-title { margin: 0; font-size: clamp(20px, 2vw, 26px); letter-spacing: -.045em; }
+    .top-subtitle { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .search { display: flex; align-items: center; gap: 9px; width: min(260px, 38%); background: #151c19; border: 1px solid var(--line); padding: 10px 13px; border-radius: 12px; color: var(--muted); }
+    .search input { min-width: 0; width: 100%; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 12px; }
+    .hero { min-height: 230px; border-radius: 23px; padding: clamp(22px, 3vw, 36px); overflow: hidden; position: relative; background: radial-gradient(circle at 78% 27%, rgba(183,243,109,.19), transparent 31%), linear-gradient(120deg,#263c2d 0%,#17271e 47%,#111916 100%); border: 1px solid rgba(184,243,109,.10); display: flex; align-items: center; }
+    .hero:after { content: ""; position: absolute; right: 8%; top: 13%; width: 150px; height: 150px; border: 1px solid rgba(184,243,109,.24); border-radius: 50%; box-shadow: 0 0 0 20px rgba(184,243,109,.035), 0 0 0 43px rgba(184,243,109,.025); }
+    .hero-content { position: relative; z-index: 1; max-width: 440px; }
+    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .14em; font-weight: 750; font-size: 10px; }
+    .hero h2 { font-size: clamp(27px,3.2vw,40px); letter-spacing: -.055em; line-height: 1.05; margin: 15px 0 9px; }
+    .hero p { color: #bdc9bf; max-width: 335px; font-size: 13px; line-height: 1.6; margin: 0 0 20px; }
+    .primary { border: 0; border-radius: 999px; color: #11170f; background: var(--green); font-weight: 750; padding: 11px 17px; cursor: pointer; transition: transform .15s, filter .15s; }
+    .primary:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 30px 0 14px; gap: 12px; }
+    .section-heading h2 { margin: 0; font-size: 17px; letter-spacing: -.035em; }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .tracks { display: grid; gap: 3px; }
+    .track { display: grid; grid-template-columns: 36px 42px minmax(100px,1fr) 90px 38px; align-items: center; gap: 12px; border-radius: 13px; padding: 8px 10px; color: #aab4ad; transition: background .15s; }
+    .track:hover, .track.current { background: rgba(255,255,255,.045); }
+    .track-num { color: #738078; font-variant-numeric: tabular-nums; font-size: 11px; text-align: center; }
+    .cover { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: rgba(255,255,255,.82); font-size: 17px; background: linear-gradient(135deg,#56735b,#233128); }
+    .cover.c2 { background: linear-gradient(145deg,#596079,#262c43); }
+    .cover.c3 { background: linear-gradient(145deg,#927358,#49372c); }
+    .cover.c4 { background: linear-gradient(145deg,#5b7777,#253f3e); }
+    .track-title { color: #edf2ed; font-size: 12px; font-weight: 650; margin-bottom: 4px; }
+    .track-artist { color: var(--muted); font-size: 10px; }
+    .track-tag { justify-self: start; border: 1px solid var(--line); border-radius: 999px; padding: 5px 8px; color: #87948c; font-size: 9px; }
+    .track-length { text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .track-play { border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 16px; opacity: 0; }
+    .track:hover .track-play, .track.current .track-play { opacity: 1; }
+    .right { border-left: 1px solid var(--line); padding: 31px 19px; }
+    .right-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font-size: 14px; letter-spacing: -.02em; }
+    .live-pill { color: var(--orange); background: rgba(255,189,114,.09); border: 1px solid rgba(255,189,114,.13); font-size: 9px; border-radius: 999px; padding: 5px 7px; }
+    .battery-note { margin: 0 0 16px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .bud-card { background: var(--panel); border: 1px solid var(--line); padding: 15px; border-radius: 17px; margin-bottom: 9px; }
+    .bud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .bud-id { display: flex; gap: 10px; align-items: center; }
+    .bud-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: var(--panel-2); color: #d5dfd6; }
+    .bud-name { font-size: 11px; font-weight: 650; }
+    .bud-status { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .percent { font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 700; }
+    .meter { height: 5px; border-radius: 99px; background: #2a332e; overflow: hidden; margin-bottom: 8px; }
+    .meter-fill { height: 100%; border-radius: inherit; width: 74%; background: var(--green); transition: width .2s; }
+    .meter-fill.low { background: var(--orange); }
+    .meter-fill.critical { background: var(--red); }
+    .time-left { display: flex; justify-content: space-between; color: var(--muted); font-size: 9px; }
+    .time-left strong { color: #c6d0c8; font-size: 10px; font-weight: 600; }
+    .charge-edit { margin-top: 10px; width: 100%; accent-color: var(--green); cursor: pointer; }
+    .bud-alert { display: none; padding: 12px 13px; border-radius: 13px; background: rgba(255,189,114,.09); border: 1px solid rgba(255,189,114,.14); color: #e6c191; font-size: 10px; line-height: 1.5; margin: 12px 0; }
+    .bud-alert.show { display: block; }
+    .rate-box { background: #111715; border: 1px solid var(--line); border-radius: 15px; padding: 14px; margin-top: 15px; }
+    .rate-title { font-size: 10px; font-weight: 700; margin-bottom: 6px; }
+    .rate-copy { color: var(--muted); font-size: 9px; line-height: 1.5; margin-bottom: 11px; }
+    .rate-row { display: grid; grid-template-columns: 1fr 72px; gap: 10px; align-items: center; margin-top: 8px; color: #b5c0b8; font-size: 9px; }
+    .rate-row input { background: #1b2420; border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 7px 8px; width: 100%; outline: 0; font-size: 10px; }
+    .player { position: fixed; z-index: 4; bottom: 0; left: 0; right: 0; height: 82px; border-top: 1px solid var(--line); background: rgba(16,22,19,.96); backdrop-filter: blur(18px); display: grid; grid-template-columns: minmax(180px,1fr) minmax(260px,1.4fr) minmax(180px,1fr); align-items: center; gap: 20px; padding: 0 clamp(20px,4vw,54px); }
+    .now-playing { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .now-meta { min-width: 0; }
+    .now-title { font-size: 11px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .now-artist { color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .player-center { display: grid; gap: 6px; }
+    .controls { display: flex; justify-content: center; align-items: center; gap: 17px; }
+    .control { border: 0; background: transparent; color: #aeb9b0; cursor: pointer; font-size: 15px; padding: 4px; }
+    .control:hover { color: #fff; }
+    .control.main-play { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #eaf2e9; color: #101610; font-size: 13px; }
+    .control.repeat { color: #9ca99f; font-size: 17px; position: relative; }
+    .control.repeat.on { color: var(--green); }
+    .control.repeat.one:after { content: "1"; position: absolute; right: 0; top: 0; font-size: 8px; font-weight: 800; }
+    .progress-row { display: grid; grid-template-columns: 28px 1fr 28px; gap: 8px; align-items: center; color: var(--muted); font-size: 8px; font-variant-numeric: tabular-nums; }
+    .progress { height: 3px; border-radius: 9px; background: #364039; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; background: var(--green); }
+    .volume { display: flex; justify-content: end; align-items: center; gap: 10px; color: #839087; font-size: 13px; }
+    .volume input { accent-color: #dfe8df; width: 90px; }
+    .repeat-label { color: var(--muted); font-size: 9px; text-align: center; min-height: 10px; }
+    .toast { position: fixed; z-index: 5; bottom: 96px; left: 50%; transform: translate(-50%,8px); opacity: 0; pointer-events: none; background: #253329; border: 1px solid rgba(184,243,109,.16); border-radius: 999px; padding: 10px 14px; color: #e0eddf; font-size: 11px; transition: .2s; }
+    .toast.show { transform: translate(-50%,0); opacity: 1; }
+    .empty { display: none; padding: 25px; text-align: center; color: var(--muted); font-size: 12px; }
+    @media (max-width: 1120px) { .app { grid-template-columns: 190px minmax(370px,1fr); } .right { grid-column: 2; border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 20px clamp(24px,4vw,58px); } .right-title, .battery-note, .bud-alert, .rate-box { grid-column: 1/-1; } .bud-card { margin: 0; } .rate-box { margin-top: 4px; } }
+    @media (max-width: 720px) { .app { display: block; padding-bottom: 139px; } .sidebar { height: 60px; position: sticky; top: 0; z-index: 3; padding: 0 17px; background: rgba(12,17,16,.96); border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; align-items: center; justify-content: space-between; } .brand { padding: 0; } .sidebar .nav-group, .sidebar-bottom { display: none; } .main { padding: 23px 17px; } .topbar { margin-bottom: 22px; align-items: end; } .search { width: 45%; } .hero { min-height: 210px; } .hero:after { right: -34px; top: 40px; width: 120px; height: 120px; } .hero h2 { max-width: 270px; } .track { grid-template-columns: 22px 38px minmax(95px,1fr) 35px; gap: 8px; padding: 8px 3px; } .track-tag { display: none; } .track-play { opacity: 1; } .right { display: block; padding: 20px 17px; } .right-title { margin-bottom: 6px; } .battery-note { margin-bottom: 13px; } .bud-card { margin-bottom: 9px; } .player { height: 128px; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 45px 64px; gap: 0 12px; padding: 8px 17px 10px; } .player-center { grid-column: 1/-1; grid-row: 2; gap: 3px; } .now-playing { grid-column: 1; grid-row: 1; } .volume { grid-column: 2; grid-row: 1; } .volume input { width: 63px; } .controls { gap: 20px; } .repeat-label { display: none; } .toast { bottom: 139px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">◖</span> сона</div>
+      <div class="nav-group">
+        <div class="nav-label">Меню</div>
+        <button class="nav-item active" type="button"><span class="nav-icon">⌂</span>Главная</button>
+        <button class="nav-item" type="button" id="searchNav"><span class="nav-icon">⌕</span>Поиск</button>
+        <button class="nav-item" type="button" id="libraryNav"><span class="nav-icon">▤</span>Моя коллекция</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Твоя музыка</div>
+        <button class="nav-item" type="button" data-filter="Все треки"><span class="nav-icon">♫</span>Все треки</button>
+        <button class="nav-item" type="button" data-filter="Избранное"><span class="nav-icon">♡</span>Избранное</button>
+        <button class="nav-item" type="button" data-filter="Недавно слушал"><span class="nav-icon">◷</span>Недавно слушал</button>
+      </div>
+      <div class="sidebar-bottom"><strong>Тихий режим</strong><p>Небольшая подборка синтезированных демо треков, чтобы проверить плеер.</p></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><h1 class="top-title">Привет, слушатель</h1><div class="top-subtitle">Выбери настроение и включай своё</div></div>
+        <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Найти трек…" aria-label="Найти трек"></label>
+      </header>
+
+      <section class="hero">
+        <div class="hero-content"><div class="eyebrow">Подборка дня · 5 треков</div><h2>Место, где можно выдохнуть</h2><p>Мягкие авторские звуковые демо для паузы, дороги и спокойного вечера.</p><button class="primary" id="heroPlay" type="button">▶　Слушать подборку</button></div>
+      </section>
+
+      <div class="section-heading"><h2>Треки для тебя</h2><span id="trackCount">5 демо треков</span></div>
+      <section class="tracks" id="tracks" aria-label="Список треков"></section>
+      <div class="empty" id="emptyState">Ничего не найдено. Попробуй другое название.</div>
+    </main>
+
+    <aside class="right" aria-label="Заряд наушников">
+      <h2 class="right-title">Наушники <span class="live-pill">ручной ввод</span></h2>
+      <p class="battery-note">Укажи заряд каждого наушника. Сона покажет ориентировочное время до разрядки.</p>
+      <div id="lowAlert" class="bud-alert"></div>
+      <section class="bud-card" data-side="left">
+        <div class="bud-top"><div class="bud-id"><span class="bud-icon">◖</span><div><div class="bud-name">Левый наушник</div><div class="bud-status">Заряд введён вручную</div></div></div><div class="percent" id="leftPercent">78%</div></div>
+        <div class="meter"><div class="meter-fill" id="leftFill"></div></div>
+        <div class="time-left"><span>Осталось примерно</span><strong id="leftTime">6 ч 30 мин</strong></div>
+        <input class="charge-edit" id="leftCharge" type="range" min="0" max="100" value="78" aria-label="Заряд левого наушника">
+      </section>
+      <section class="bud-card" data-side="right">
+        <div class="bud-top"><div class="bud-id"><span class="bud-icon">◗</span><div><div class="bud-name">Правый наушник</div><div class="bud-status">Заряд введён вручную</div></div></div><div class="percent" id="rightPercent">72%</div></div>
+        <div class="meter"><div class="meter-fill" id="rightFill"></div></div>
+        <div class="time-left"><span>Осталось примерно</span><strong id="rightTime">6 ч</strong></div>
+        <input class="charge-edit" id="rightCharge" type="range" min="0" max="100" value="72" aria-label="Заряд правого наушника">
+      </section>
+      <div class="rate-box"><div class="rate-title">Оценка расхода</div><div class="rate-copy">Время зависит от наушников и громкости. Можно настроить средний расход вручную.</div>
+        <label class="rate-row"><span>Левый, % в час</span><input id="leftRate" type="number" min="1" max="100" step="0.5" value="12"></label>
+        <label class="rate-row"><span>Правый, % в час</span><input id="rightRate" type="number" min="1" max="100" step="0.5" value="12"></label>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="player" aria-label="Плеер">
+    <div class="now-playing"><div class="cover c1" id="playerCover">☾</div><div class="now-meta"><div class="now-title" id="nowTitle">Тёплый воздух</div><div class="now-artist" id="nowArtist">Сона · звуковое демо</div></div></div>
+    <div class="player-center"><div class="controls">
+      <button class="control" id="previous" type="button" aria-label="Предыдущий трек">⏮</button>
+      <button class="control main-play" id="playPause" type="button" aria-label="Воспроизвести">▶</button>
+      <button class="control" id="next" type="button" aria-label="Следующий трек">⏭</button>
+      <button class="control repeat" id="repeat" type="button" aria-label="Повтор выключен" title="Повтор текущего трека">↻</button>
+    </div><div class="progress-row"><span id="elapsed">0:00</span><div class="progress"><div class="progress-fill" id="progressFill"></div></div><span id="duration">2:34</span></div><div class="repeat-label" id="repeatLabel"></div></div>
+    <div class="volume"><span>◖</span><input id="volume" type="range" min="0" max="100" value="58" aria-label="Громкость демо"></div>
+  </footer>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    // Короткие оригинальные гармонические демо создаются в браузере.
+    const tracks = [
+      { title: 'Тёплый воздух', artist: 'Сона · звуковое демо', style: 'Спокойствие', length: 154, cover: '☾', coverClass: 'c1', chords: [[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62]] },
+      { title: 'Синий час', artist: 'Сона · звуковое демо', style: 'Эмбиент', length: 188, cover: '◌', coverClass: 'c2', chords: [[50,57,62,65,69],[46,53,58,62,65],[48,55,60,64,67],[43,50,55,58,62]] },
+      { title: 'Медленный свет', artist: 'Сона · звуковое демо', style: 'Фокус', length: 201, cover: '✳', coverClass: 'c3', chords: [[52,59,64,67,71],[48,55,60,64,67],[45,52,57,60,64],[50,57,62,66,69]] },
+      { title: 'Далеко от шума', artist: 'Сона · звуковое демо', style: 'Мягкий бит', length: 176, cover: '≈', coverClass: 'c4', chords: [[47,54,59,62,66],[43,50,55,59,62],[45,52,57,60,64],[42,49,54,57,61]] },
+      { title: 'Ночное окно', artist: 'Сона · звуковое демо', style: 'Ночь', length: 169, cover: '✦', coverClass: 'c2', chords: [[53,60,65,69,72],[50,57,62,65,69],[46,53,58,62,65],[48,55,60,64,67]] }
+    ];
+    let current = 0, playing = false, repeated = false, elapsed = 0, audio = null, master = null, chordTimer = null, tickTimer = null, chordIndex = 0;
+    const $ = id => document.getElementById(id);
+    const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    function renderTracks(query = '') {
+      const list = $('tracks'); list.innerHTML = '';
+      const filtered = tracks.map((track, index) => ({ track, index })).filter(({track}) => `${track.title} ${track.artist} ${track.style}`.toLowerCase().includes(query.toLowerCase()));
+      $('trackCount').textContent = query ? `${filtered.length} найдено` : `${tracks.length} демо треков`;
+      $('emptyState').style.display = filtered.length ? 'none' : 'block';
+      filtered.forEach(({track,index}) => {
+        const row = document.createElement('div'); row.className = `track ${current === index ? 'current' : ''}`;
+        row.innerHTML = `<div class="track-num">${String(index+1).padStart(2,'0')}</div><div class="cover ${track.coverClass}">${track.cover}</div><div><div class="track-title">${track.title}</div><div class="track-artist">${track.artist}</div></div><div class="track-tag">${track.style}</div><button class="track-play" type="button" aria-label="Слушать ${track.title}">${current === index && playing ? 'Ⅱ' : '▶'}</button>`;
+        row.addEventListener('click', () => selectTrack(index, true)); list.appendChild(row);
+      });
+    }
+    function updateTrack() {
+      const t = tracks[current]; $('nowTitle').textContent = t.title; $('nowArtist').textContent = t.artist;
+      $('playerCover').className = `cover ${t.coverClass}`; $('playerCover').textContent = t.cover;
+      $('duration').textContent = fmt(t.length); $('elapsed').textContent = fmt(elapsed);
+      $('progressFill').style.width = `${Math.min(100, elapsed / t.length * 100)}%`;
+      $('playPause').textContent = playing ? 'Ⅱ' : '▶'; $('playPause').setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
+      $('repeat').classList.toggle('on', repeated); $('repeat').setAttribute('aria-label', repeated ? 'Повтор текущего трека включён' : 'Повтор выключен'); $('repeatLabel').textContent = repeated ? 'Текущий трек будет играть повторно' : '';
+      renderTracks($('searchInput').value);
+    }
+    function selectTrack(index, start) { current = index; elapsed = 0; chordIndex = 0; if (start) playing = true; updateTrack(); if (playing) startSound(); else stopSound(); }
+    function stopSound() { if (chordTimer) { clearInterval(chordTimer); chordTimer = null; } if (audio && audio.state === 'running') audio.suspend(); }
+    function playChord() {
+      if (!audio || !master || !playing) return;
+      const notes = tracks[current].chords[chordIndex % tracks[current].chords.length]; chordIndex++;
+      const now = audio.currentTime;
+      notes.forEach((midi, i) => {
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.type = i === 0 ? 'sine' : 'triangle'; osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+        const amp = i === 0 ? .052 : .021;
+        gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(amp, now + 1.4); gain.gain.setValueAtTime(amp, now + 2.4); gain.gain.exponentialRampToValueAtTime(.0001, now + 5.8);
+        osc.connect(gain); gain.connect(master); osc.start(now); osc.stop(now + 5.9);
+      });
+    }
+    async function startSound() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) { toast('В этом браузере нет поддержки воспроизведения демо.'); playing = false; updateTrack(); return; }
+      if (!audio) { audio = new AudioCtx(); master = audio.createGain(); master.gain.value = Number($('volume').value) / 100 * .52; master.connect(audio.destination); }
+      if (audio.state !== 'running') await audio.resume();
+      if (chordTimer) clearInterval(chordTimer); playChord(); chordTimer = setInterval(playChord, 4200);
+    }
+    function setPlaying(value) { playing = value; updateTrack(); if (playing) startSound(); else stopSound(); }
+    function toast(message) { $('toast').textContent = message; $('toast').classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').classList.remove('show'), 2400); }
+    function nextTrack() { selectTrack((current + 1) % tracks.length, playing); }
+    $('playPause').addEventListener('click', () => setPlaying(!playing));
+    $('heroPlay').addEventListener('click', () => selectTrack(0, true));
+    $('next').addEventListener('click', nextTrack);
+    $('previous').addEventListener('click', () => selectTrack((current + tracks.length - 1) % tracks.length, playing));
+    $('repeat').addEventListener('click', () => { repeated = !repeated; updateTrack(); toast(repeated ? 'Повтор трека включён' : 'Повтор трека выключен'); });
+    $('searchInput').addEventListener('input', e => renderTracks(e.target.value));
+    $('searchNav').addEventListener('click', () => $('searchInput').focus());
+    $('libraryNav').addEventListener('click', () => toast('Коллекция появится в следующей версии.'));
+    document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => { $('searchInput').value = ''; renderTracks(); toast(b.dataset.filter); }));
+    $('volume').addEventListener('input', () => { if (master) master.gain.setTargetAtTime(Number($('volume').value) / 100 * .52, audio.currentTime, .08); });
+    tickTimer = setInterval(() => {
+      if (!playing) return;
+      elapsed++;
+      if (elapsed >= tracks[current].length) { if (repeated) elapsed = 0; else { current = (current + 1) % tracks.length; elapsed = 0; chordIndex = 0; } }
+      updateTrack();
+    }, 1000);
+
+    const batteryDefaults = { left: 78, right: 72, leftRate: 12, rightRate: 12 };
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem('sona-battery') || '{}'); } catch (_) {}
+    Object.keys(batteryDefaults).forEach(key => { if (saved[key] != null && $(key)) $(key).value = saved[key]; });
+    function timeLabel(hours) { if (hours <= 0) return 'Разряжен'; const mins = Math.round(hours * 60); const h = Math.floor(mins / 60), m = mins % 60; return h ? `${h} ч${m ? ` ${m} мин` : ''}` : `${m} мин`; }
+    function updateBatteries() {
+      const levels = {}, alerts = [];
+      ['left','right'].forEach(side => {
+        const level = Math.max(0, Math.min(100, Number($(`${side}Charge`).value) || 0));
+        const rate = Math.max(1, Number($(`${side}Rate`).value) || 12); levels[side] = level;
+        $(`${side}Percent`).textContent = `${level}%`; $(`${side}Fill`).style.width = `${level}%`;
+        $(`${side}Fill`).classList.toggle('low', level <= 20 && level > 10); $(`${side}Fill`).classList.toggle('critical', level <= 10);
+        $(`${side}Time`).textContent = timeLabel(level / rate);
+        if (level <= 20) alerts.push(`${side === 'left' ? 'Левый' : 'Правый'}: ${level}% заряда, примерно ${timeLabel(level / rate)}.`);
+      });
+      const alert = $('lowAlert'); alert.classList.toggle('show', alerts.length > 0); alert.textContent = alerts.length ? `Мало заряда. ${alerts.join(' ')}` : '';
+      const data = { left: levels.left, right: levels.right, leftRate: $('leftRate').value, rightRate: $('rightRate').value };
+      try { localStorage.setItem('sona-battery', JSON.stringify(data)); } catch (_) {}
+    }
+    ['leftCharge','rightCharge','leftRate','rightRate'].forEach(id => $(id).addEventListener('input', updateBatteries));
+    updateTrack(); updateBatteries();
+  </script>
+</body>
+</html>
